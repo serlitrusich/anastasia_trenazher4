@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Синтаксический тренажёр — ОГЭ</title>
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --surface: #ffffff;
+      --surface-soft: #f7f9ff;
+      --primary: #2856d8;
+      --primary-dark: #17399b;
+      --primary-soft: #e5ecff;
+      --text: #172033;
+      --muted: #68738b;
+      --border: #dce4f4;
+      --success: #14804a;
+      --success-soft: #e9f8f0;
+      --danger: #c73636;
+      --danger-soft: #fff0f0;
+      --warning: #9a6200;
+      --warning-soft: #fff7df;
+      --shadow: 0 18px 48px rgba(40, 86, 216, .13);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 0 0, rgba(88, 133, 255, .18), transparent 34%),
+        radial-gradient(circle at 100% 20%, rgba(91, 67, 223, .12), transparent 30%),
+        var(--bg);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    .answer-option:focus-within {
+      outline: 3px solid rgba(40, 86, 216, .25);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      width: min(100% - 28px, 980px);
+      margin: 24px auto 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(145deg, #3968eb, #1c3fae);
+      box-shadow: 0 10px 22px rgba(40, 86, 216, .24);
+    }
+
+    .ghost-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: var(--primary-dark);
+      background: rgba(255,255,255,.72);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: rise .25s ease-out;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-card,
+    .trainer-card,
+    .result-card {
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(220, 228, 244, .92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-head {
+      padding: 38px 38px 26px;
+      color: #fff;
+      background: linear-gradient(135deg, #2f62e6, #203ca3 70%);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      opacity: .82;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 14px;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    .hero-description {
+      max-width: 700px;
+      margin-bottom: 0;
+      font-size: 18px;
+      line-height: 1.55;
+      color: rgba(255,255,255,.88);
+    }
+
+    .hero-body {
+      padding: 30px 38px 38px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .feature {
+      padding: 17px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .feature strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+
+    .feature span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    details {
+      margin: 18px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fbfcff;
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 16px 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .theory {
+      padding: 0 20px 18px 38px;
+      color: #3d4962;
+      line-height: 1.55;
+    }
+
+    .theory li + li {
+      margin-top: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.4fr .6fr;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #45516a;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 15px 20px;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, #3264e6, #2343b6);
+      box-shadow: 0 12px 24px rgba(40, 86, 216, .22);
+      font-weight: 800;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 28px rgba(40, 86, 216, .26);
+    }
+
+    .primary-btn:disabled {
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      opacity: .55;
+    }
+
+    .error-line {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .trainer-card {
+      padding: 0;
+    }
+
+    .status-panel {
+      padding: 18px 22px;
+      background: linear-gradient(135deg, #2145b8, #2b5ddd);
+      color: #fff;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .student-chip {
+      min-width: 0;
+    }
+
+    .student-chip strong,
+    .student-chip span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .student-chip span {
+      margin-top: 3px;
+      color: rgba(255,255,255,.75);
+      font-size: 13px;
+    }
+
+    .stat {
+      min-width: 85px;
+      text-align: center;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 20px;
+    }
+
+    .stat span {
+      font-size: 12px;
+      color: rgba(255,255,255,.75);
+    }
+
+    .progress-wrap {
+      height: 8px;
+      margin-top: 14px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: #fff;
+      transition: width .35s ease;
+    }
+
+    .trainer-body {
+      padding: 28px;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .text-card {
+      margin-bottom: 24px;
+      padding: 20px;
+      border-radius: 17px;
+      background: #f8faff;
+      border: 1px solid var(--border);
+      font-size: 17px;
+      line-height: 1.72;
+    }
+
+    .question-title {
+      margin-bottom: 6px;
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -.02em;
+    }
+
+    .question-hint {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .answers {
+      display: grid;
+      gap: 11px;
+    }
+
+    .answer-option {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 16px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .answer-option:hover {
+      border-color: #aebfea;
+      background: #fbfcff;
+      transform: translateY(-1px);
+    }
+
+    .answer-option.selected {
+      border-color: #6685df;
+      background: #f1f5ff;
+    }
+
+    .answer-option input {
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      accent-color: var(--primary);
+    }
+
+    .answer-number {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      margin-right: 8px;
+      border-radius: 8px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .answer-text {
+      display: flex;
+      align-items: flex-start;
+      line-height: 1.5;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 17px;
+      border-radius: 14px;
+      line-height: 1.5;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid #bfe8d2;
+    }
+
+    .feedback.error {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid #f1caca;
+    }
+
+    .feedback.warning {
+      color: var(--warning);
+      background: var(--warning-soft);
+      border: 1px solid #efd98e;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .secondary-btn {
+      padding: 14px 18px;
+      border-radius: 13px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      font-weight: 800;
+    }
+
+    .check-btn {
+      min-width: 170px;
+      margin-top: 0;
+    }
+
+    .result-card {
+      padding: 34px;
+      text-align: center;
+    }
+
+    .result-icon {
+      width: 86px;
+      height: 86px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(145deg, #3968eb, #1d3da4);
+      font-size: 40px;
+      box-shadow: 0 16px 32px rgba(40, 86, 216, .24);
+    }
+
+    .result-card h2 {
+      margin-bottom: 8px;
+      font-size: clamp(28px, 5vw, 42px);
+    }
+
+    .result-subtitle {
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .score-circle {
+      width: 170px;
+      height: 170px;
+      display: grid;
+      place-items: center;
+      margin: 26px auto;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, white 58%, transparent 59%),
+        conic-gradient(var(--primary) 0deg, var(--primary) var(--score-angle), #e6ebf6 var(--score-angle), #e6ebf6 360deg);
+      border: 1px solid var(--border);
+    }
+
+    .score-circle strong {
+      display: block;
+      font-size: 39px;
+      letter-spacing: -.04em;
+    }
+
+    .score-circle span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .result-stat {
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-soft);
+    }
+
+    .result-stat strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 24px;
+    }
+
+    .result-stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mistakes-box {
+      margin: 18px 0 22px;
+      padding: 16px;
+      border-radius: 15px;
+      text-align: left;
+      background: #f8faff;
+      border: 1px solid var(--border);
+      color: #46516a;
+      line-height: 1.55;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .footer-note {
+      margin: 17px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        width: min(100% - 18px, 980px);
+        margin-top: 10px;
+      }
+
+      .topbar {
+        padding: 0 4px;
+      }
+
+      .hero-head,
+      .hero-body,
+      .trainer-body,
+      .result-card {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .feature-grid,
+      .result-grid,
+      .form-grid,
+      .result-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .status-row {
+        grid-template-columns: 1fr auto;
+      }
+
+      .stat:nth-child(3) {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        text-align: left;
+      }
+
+      .stat:nth-child(3) b {
+        display: inline;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .check-btn {
+        min-width: 0;
+      }
+
+      .text-card {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">С</div>
+        <div>Синтаксический тренажёр</div>
+      </div>
+      <button class="ghost-btn" id="homeButton" type="button">На главную</button>
+    </header>
+
+    <section class="screen active" id="startScreen">
+      <div class="hero-card">
+        <div class="hero-head">
+          <p class="eyebrow">Русский язык · подготовка к ОГЭ</p>
+          <h1>Основы и характеристики предложений</h1>
+          <p class="hero-description">
+            10 текстов и 20 заданий на грамматическую основу, виды сказуемого,
+            второстепенные члены и типы односоставных предложений.
+          </p>
+        </div>
+
+        <div class="hero-body">
+          <div class="feature-grid">
+            <div class="feature">
+              <strong>20 заданий</strong>
+              <span>В каждом вопросе может быть несколько правильных ответов.</span>
+            </div>
+            <div class="feature">
+              <strong>5 жизней</strong>
+              <span>Неверная проверка забирает одну жизнь, но ответ можно исправить.</span>
+            </div>
+            <div class="feature">
+              <strong>Разбор ошибок</strong>
+              <span>После ответа появляется краткое синтаксическое объяснение.</span>
+            </div>
+          </div>
+
+          <details>
+            <summary>Краткий алгоритм выполнения</summary>
+            <ol class="theory">
+              <li>Найдите слово, которое сообщает о действии, состоянии или признаке предмета.</li>
+              <li>Задайте от сказуемого вопрос «кто?» или «что?» и определите подлежащее.</li>
+              <li>Проверьте, входит ли инфинитив или именная часть в состав сказуемого.</li>
+              <li>Если подлежащего нет, определите тип односоставного предложения.</li>
+              <li>Отдельно проверьте дополнения, определения и обстоятельства.</li>
+            </ol>
+          </details>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="studentName">Фамилия и имя</label>
+              <input id="studentName" type="text" placeholder="Например: Иванов Алексей" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="studentClass">Класс</label>
+              <input id="studentClass" type="text" placeholder="Например: 9М">
+            </div>
+          </div>
+
+          <button class="primary-btn" id="startButton" type="button">Начать тренировку</button>
+          <p class="error-line" id="startError"></p>
+        </div>
+      </div>
+      <p class="footer-note">Все задания работают без подключения к интернету.</p>
+    </section>
+
+    <section class="screen" id="trainerScreen">
+      <div class="trainer-card">
+        <div class="status-panel">
+          <div class="status-row">
+            <div class="student-chip">
+              <strong id="studentLabel">Ученик</strong>
+              <span id="classLabel">Класс</span>
+            </div>
+            <div class="stat">
+              <b id="livesLabel">❤️ 5</b>
+              <span>жизни</span>
+            </div>
+            <div class="stat">
+              <b id="scoreLabel">0 / 20</b>
+              <span>выполнено</span>
+            </div>
+          </div>
+          <div class="progress-wrap" aria-label="Прогресс">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="trainer-body">
+          <div class="section-label" id="sectionLabel">Текст 1 · Задание 1</div>
+          <div class="text-card" id="textCard"></div>
+
+          <h2 class="question-title" id="questionTitle"></h2>
+          <p class="question-hint">Выберите все правильные варианты.</p>
+
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+          <div class="actions">
+            <button class="secondary-btn" id="clearButton" type="button">Снять выбор</button>
+            <button class="primary-btn check-btn" id="checkButton" type="button">Проверить</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="resultScreen">
+      <div class="result-card">
+        <div class="result-icon">✓</div>
+        <h2 id="resultTitle">Работа завершена</h2>
+        <p class="result-subtitle" id="resultSubtitle"></p>
+
+        <div class="score-circle" id="scoreCircle" style="--score-angle: 0deg">
+          <div>
+            <strong id="percentLabel">0%</strong>
+            <span>результат</span>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-stat">
+            <strong id="correctLabel">0</strong>
+            <span>заданий выполнено</span>
+          </div>
+          <div class="result-stat">
+            <strong id="mistakeCountLabel">0</strong>
+            <span>заданий с ошибками</span>
+          </div>
+          <div class="result-stat">
+            <strong id="gradeLabel">—</strong>
+            <span>тренировочная отметка</span>
+          </div>
+        </div>
+
+        <div class="mistakes-box" id="mistakesBox"></div>
+
+        <div class="result-actions">
+          <button class="secondary-btn" id="downloadButton" type="button">Скачать результат</button>
+          <button class="primary-btn" id="restartButton" type="button">Пройти ещё раз</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const blocks = [
+      {
+        number: 1,
+        text: `(1) Солнце начало садиться за высокий горизонт. (2) В густом лесу быстро стало прохладно и темно. (3) Мы решили немедленно развести небольшой костёр. (4) Маленький мальчик из соседней деревни принёс сухие ветки. (5) Берегите лесные угодья от страшного пожара!`,
+        questions: [
+          {
+            number: 1,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `солнце начало (предложение 1)`,
+              `стало (предложение 2)`,
+              `мы решили (предложение 3)`,
+              `мальчик принёс (предложение 4)`,
+              `берегите (предложение 5)`
+            ],
+            answer: [4, 5],
+            explanation: `Верно: 4, 5. В предложении 1 сказуемое — «начало садиться»; в предложении 2 — «стало прохладно и темно»; в предложении 3 — «мы решили развести».`
+          },
+          {
+            number: 2,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 сказуемое является простым глагольным.`,
+              `Предложение 2 является безличным.`,
+              `В предложении 3 слово «костёр» выполняет синтаксическую роль подлежащего.`,
+              `Сочетание «мальчик из соседней деревни» содержит несогласованное определение.`,
+              `Предложение 5 — неопределённо-личное.`
+            ],
+            answer: [2, 4],
+            explanation: `Верно: 2, 4. «Стало прохладно и темно» — безличная конструкция. Слова «из соседней деревни» являются несогласованным определением при слове «мальчик».`
+          }
+        ]
+      },
+      {
+        number: 2,
+        text: `(1) Летняя гроза очень быстро приближалась. (2) Тонкие деревья от шквалистого ветра начали гнуться к влажной земле. (3) Мне вдруг стало по-настоящему страшно. (4) Яркая вспышка молнии внезапно озарила тёмное небо. (5) По местному радио экстренно передали штормовое предупреждение.`,
+        questions: [
+          {
+            number: 3,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `гроза приближалась (предложение 1)`,
+              `деревья начали (предложение 2)`,
+              `стало страшно (предложение 3)`,
+              `вспышка озарила небо (предложение 4)`,
+              `передали (предложение 5)`
+            ],
+            answer: [1, 3, 5],
+            explanation: `Верно: 1, 3, 5. В предложении 2 сказуемое — «начали гнуться», а слово «небо» в предложении 4 является дополнением и в основу не входит.`
+          },
+          {
+            number: 4,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 слово «быстро» является обстоятельством образа действия.`,
+              `Предложение 2 содержит составное именное сказуемое.`,
+              `Предложение 3 — безличное.`,
+              `В предложении 4 нет прямых дополнений.`,
+              `Предложение 5 является обобщённо-личным.`
+            ],
+            answer: [1, 3],
+            explanation: `Верно: 1, 3. «Начали гнуться» — составное глагольное сказуемое. Слово «небо» — прямое дополнение. Предложение 5 неопределённо-личное.`
+          }
+        ]
+      },
+      {
+        number: 3,
+        text: `(1) Осенний лес поистине прекрасен. (2) Жёлтые резные листья медленно падают на сырую землю. (3) Ближе к вечеру стало заметно холодать. (4) Мы упрямо продолжали идти вперёд. (5) Люблю эту грустную и живописную пору!`,
+        questions: [
+          {
+            number: 5,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `лес прекрасен (предложение 1)`,
+              `листья падают на землю (предложение 2)`,
+              `стало (предложение 3)`,
+              `мы продолжали идти (предложение 4)`,
+              `люблю (предложение 5)`
+            ],
+            answer: [1, 4, 5],
+            explanation: `Верно: 1, 4, 5. Слова «на землю» в основу не входят. В предложении 3 сказуемое — «стало холодать».`
+          },
+          {
+            number: 6,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `Предложение 1 содержит составное именное сказуемое.`,
+              `В предложении 2 есть прямое дополнение.`,
+              `Предложение 3 является безличным.`,
+              `В предложении 4 сказуемое простое глагольное.`,
+              `Предложение 5 — назывное.`
+            ],
+            answer: [1, 3],
+            explanation: `Верно: 1, 3. «Продолжали идти» — составное глагольное сказуемое. Предложение 5 определённо-личное.`
+          }
+        ]
+      },
+      {
+        number: 4,
+        text: `(1) В городской библиотеке царила абсолютная тишина. (2) Старшекурсники усердно готовились к сложному итоговому экзамену. (3) Нам порекомендовали совершенно новые учебники. (4) Задание по физике оказалось очень трудным. (5) Поздно ночью мне совершенно не спалось.`,
+        questions: [
+          {
+            number: 7,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `царила тишина (предложение 1)`,
+              `студенты готовились к экзамену (предложение 2)`,
+              `порекомендовали учебники (предложение 3)`,
+              `задание оказалось трудным (предложение 4)`,
+              `не спалось (предложение 5)`
+            ],
+            answer: [1, 4, 5],
+            explanation: `Верно: 1, 4, 5. В предложении 2 подлежащее — «старшекурсники». В предложении 3 слово «учебники» является дополнением.`
+          },
+          {
+            number: 8,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 есть обстоятельство места.`,
+              `Предложение 2 — двусоставное.`,
+              `Предложение 3 является безличным.`,
+              `Словоформа «по физике» является несогласованным определением.`,
+              `В предложении 5 сказуемое составное глагольное.`
+            ],
+            answer: [1, 2, 4],
+            explanation: `Верно: 1, 2, 4. Предложение 3 неопределённо-личное, а «не спалось» — простое глагольное сказуемое безличного предложения.`
+          }
+        ]
+      },
+      {
+        number: 5,
+        text: `(1) Крепкий утренний кофе быстро взбодрил меня. (2) На круглом деревянном столе лежала старая книга в красном переплёте. (3) Седой дедушка начал увлечённо рассказывать невероятно смешную историю. (4) В просторной светлой комнате сладко запахло свежим хлебом. (5) Цыплят по осени считают.`,
+        questions: [
+          {
+            number: 9,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `кофе взбодрил меня (предложение 1)`,
+              `книга лежала (предложение 2)`,
+              `дедушка начал рассказывать (предложение 3)`,
+              `запахло в комнате (предложение 4)`,
+              `считают (предложение 5)`
+            ],
+            answer: [2, 3, 5],
+            explanation: `Верно: 2, 3, 5. Местоимение «меня» и сочетание «в комнате» не входят в грамматическую основу.`
+          },
+          {
+            number: 10,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 есть прямое дополнение.`,
+              `В предложении 2 есть несогласованное определение.`,
+              `Предложение 3 содержит простое глагольное сказуемое.`,
+              `Предложение 4 является неопределённо-личным.`,
+              `Предложение 5 — обобщённо-личное.`
+            ],
+            answer: [1, 2, 5],
+            explanation: `Верно: 1, 2, 5. «Начал рассказывать» — составное глагольное сказуемое. Предложение 4 безличное.`
+          }
+        ]
+      },
+      {
+        number: 6,
+        text: `(1) Завтра ранним утром мы будем отдыхать на далёких чистых озёрах. (2) Тяжёлая лодка отца была крепко привязана у старого деревянного пирса. (3) Яркое восходящее солнце радостно осветило бесконечную водную гладь. (4) Ловить осторожную хитрую рыбу нужно в абсолютной тишине. (5) Не шумите на рыбалке из-за пустяков!`,
+        questions: [
+          {
+            number: 11,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `мы будем отдыхать (предложение 1)`,
+              `лодка была (предложение 2)`,
+              `солнце осветило (предложение 3)`,
+              `нужно (предложение 4)`,
+              `не шумите (предложение 5)`
+            ],
+            answer: [1, 3, 5],
+            explanation: `Верно: 1, 3, 5. В предложении 2 сказуемое — «была привязана». В предложении 4 грамматическая основа — «нужно ловить».`
+          },
+          {
+            number: 12,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 есть обстоятельство времени.`,
+              `В предложении 2 слово «отца» выполняет функцию несогласованного определения.`,
+              `В предложении 3 нет прямых дополнений.`,
+              `Предложение 4 является назывным.`,
+              `В предложении 5 есть обстоятельство причины.`
+            ],
+            answer: [1, 2, 5],
+            explanation: `Верно: 1, 2, 5. «Водную гладь» — прямое дополнение. Предложение 4 безличное.`
+          }
+        ]
+      },
+      {
+        number: 7,
+        text: `(1) Долгая зима в этом году выдалась на редкость снежная. (2) Узкие городские дворы за короткую ночь засыпало пушистым белым снегом. (3) Местные дети с визгом выбежали на улицу ради весёлой игры. (4) Забавный снеговик с морковкой вместо носа повеселил всех случайных прохожих. (5) Очень морозно!`,
+        questions: [
+          {
+            number: 13,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `зима выдалась снежная (предложение 1)`,
+              `засыпало снегом (предложение 2)`,
+              `дети выбежали (предложение 3)`,
+              `снеговик повеселил прохожих (предложение 4)`,
+              `морозно (предложение 5)`
+            ],
+            answer: [1, 3, 5],
+            explanation: `Верно: 1, 3, 5. В предложении 2 слово «снегом» не входит в основу. В предложении 4 слово «прохожих» является дополнением.`
+          },
+          {
+            number: 14,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 сказуемое простое глагольное.`,
+              `Предложение 2 — безличное.`,
+              `В предложении 3 есть обстоятельство цели.`,
+              `В предложении 4 нет несогласованных определений.`,
+              `Предложение 5 — назывное.`
+            ],
+            answer: [2, 3],
+            explanation: `Верно: 2, 3. В предложении 1 сказуемое составное именное. В предложении 4 есть несогласованные определения, а предложение 5 безличное.`
+          }
+        ]
+      },
+      {
+        number: 8,
+        text: `(1) Далеко в неприступных горах внезапно сорвалась гигантская лавина. (2) Плотная снежная масса с невероятным грохотом неслась вниз. (3) Жителей небольшой горной деревни заранее строго предупредили об опасности. (4) Опытные спасатели были полностью готовы к любым неожиданным трудностям. (5) Всегда будьте предельно осторожны в горах зимой!`,
+        questions: [
+          {
+            number: 15,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `лавина сорвалась (предложение 1)`,
+              `масса неслась вниз (предложение 2)`,
+              `предупредили (предложение 3)`,
+              `спасатели были (предложение 4)`,
+              `будьте осторожны (предложение 5)`
+            ],
+            answer: [1, 3, 5],
+            explanation: `Верно: 1, 3, 5. Слово «вниз» не входит в основу, а в предложении 4 сказуемое — «были готовы».`
+          },
+          {
+            number: 16,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 есть обстоятельство места.`,
+              `В предложении 2 есть обстоятельство образа действия.`,
+              `Предложение 3 является определённо-личным.`,
+              `В предложении 4 сказуемое составное именное.`,
+              `Предложение 5 — безличное.`
+            ],
+            answer: [1, 2, 4],
+            explanation: `Верно: 1, 2, 4. Предложение 3 неопределённо-личное, а предложение 5 определённо-личное.`
+          }
+        ]
+      },
+      {
+        number: 9,
+        text: `(1) Огромный многопалубный корабль очень медленно подходил к родному порту. (2) Опытные матросы по команде быстро начали спускать тяжёлые стальные якоря. (3) Встречающим родственникам на берегу совершенно не терпелось увидеть прибывших моряков. (4) На морской набережной к вечеру стало невероятно шумно от громких радостных голосов. (5) Долгожданные встречи и горячие объятия!`,
+        questions: [
+          {
+            number: 17,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `корабль подходил (предложение 1)`,
+              `матросы начали (предложение 2)`,
+              `не терпелось увидеть (предложение 3)`,
+              `стало шумно (предложение 4)`,
+              `встречи и объятия (предложение 5)`
+            ],
+            answer: [1, 3, 4, 5],
+            explanation: `Верно: 1, 3, 4, 5. В предложении 2 сказуемое — «начали спускать».`
+          },
+          {
+            number: 18,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `Предложение 1 содержит прямое дополнение.`,
+              `В предложении 2 сказуемое составное глагольное.`,
+              `Предложение 3 — неопределённо-личное.`,
+              `В предложении 4 обстоятельство причины выражено сочетанием «от громких радостных голосов».`,
+              `Предложение 5 является назывным.`
+            ],
+            answer: [2, 4, 5],
+            explanation: `Верно: 2, 4, 5. В предложении 1 прямого дополнения нет. Предложение 3 безличное.`
+          }
+        ]
+      },
+      {
+        number: 10,
+        text: `(1) Мощный старый локомотив на прощание дал пронзительный гудок. (2) Опоздавшие пассажиры решили быстро занять свои уютные места. (3) Уставшие дежурные проводники начали внимательно проверять проездные билеты. (4) За маленьким окном плацкартного вагона мгновенно стало совсем темно. (5) Обязательно пишите нам длинные бумажные письма!`,
+        questions: [
+          {
+            number: 19,
+            prompt: `Укажите варианты ответов, в которых верно определена грамматическая основа в одном из предложений текста.`,
+            options: [
+              `локомотив дал (предложение 1)`,
+              `пассажиры решили занять (предложение 2)`,
+              `проводники начали (предложение 3)`,
+              `стало (предложение 4)`,
+              `пишите (предложение 5)`
+            ],
+            answer: [1, 2, 5],
+            explanation: `Верно: 1, 2, 5. В предложении 3 сказуемое — «начали проверять», а в предложении 4 — «стало темно».`
+          },
+          {
+            number: 20,
+            prompt: `Укажите варианты ответов, в которых дано верное утверждение.`,
+            options: [
+              `В предложении 1 слово «гудок» является подлежащим.`,
+              `Предложение 2 содержит составное глагольное сказуемое.`,
+              `В предложении 3 есть прямое дополнение.`,
+              `Предложение 4 является безличным.`,
+              `Предложение 5 — обобщённо-личное.`
+            ],
+            answer: [2, 3, 4],
+            explanation: `Верно: 2, 3, 4. «Гудок» — прямое дополнение. Предложение 5 определённо-личное.`
+          }
+        ]
+      }
+    ];
+
+    const totalQuestions = blocks.reduce((sum, block) => sum + block.questions.length, 0);
+
+    const state = {
+      blockIndex: 0,
+      questionIndex: 0,
+      lives: 5,
+      completed: 0,
+      mistakes: new Set(),
+      attempts: {},
+      studentName: "",
+      studentClass: "",
+      finishedEarly: false
+    };
+
+    const screens = {
+      start: document.getElementById("startScreen"),
+      trainer: document.getElementById("trainerScreen"),
+      result: document.getElementById("resultScreen")
+    };
+
+    const studentNameInput = document.getElementById("studentName");
+    const studentClassInput = document.getElementById("studentClass");
+    const startError = document.getElementById("startError");
+    const feedback = document.getElementById("feedback");
+    const checkButton = document.getElementById("checkButton");
+    const clearButton = document.getElementById("clearButton");
+
+    function showScreen(name) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function currentQuestion() {
+      return blocks[state.blockIndex].questions[state.questionIndex];
+    }
+
+    function startTraining() {
+      const name = studentNameInput.value.trim();
+      const studentClass = studentClassInput.value.trim();
+
+      if (name.length < 2) {
+        startError.textContent = "Введите фамилию и имя.";
+        studentNameInput.focus();
+        return;
+      }
+
+      if (!studentClass) {
+        startError.textContent = "Введите класс.";
+        studentClassInput.focus();
+        return;
+      }
+
+      state.studentName = name;
+      state.studentClass = studentClass;
+      state.blockIndex = 0;
+      state.questionIndex = 0;
+      state.lives = 5;
+      state.completed = 0;
+      state.mistakes = new Set();
+      state.attempts = {};
+      state.finishedEarly = false;
+
+      startError.textContent = "";
+      document.getElementById("studentLabel").textContent = name;
+      document.getElementById("classLabel").textContent = `${studentClass} класс`;
+      showScreen("trainer");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const block = blocks[state.blockIndex];
+      const question = currentQuestion();
+
+      document.getElementById("sectionLabel").textContent =
+        `Текст ${block.number} · Задание ${question.number}`;
+      document.getElementById("textCard").textContent = block.text;
+      document.getElementById("questionTitle").textContent = question.prompt;
+
+      const answers = document.getElementById("answers");
+      answers.innerHTML = "";
+
+      question.options.forEach((option, index) => {
+        const label = document.createElement("label");
+        label.className = "answer-option";
+        label.innerHTML = `
+          <input type="checkbox" value="${index + 1}">
+          <span class="answer-text">
+            <span class="answer-number">${index + 1}</span>
+            <span>${option}</span>
+          </span>
+        `;
+
+        const input = label.querySelector("input");
+        input.addEventListener("change", () => {
+          label.classList.toggle("selected", input.checked);
+        });
+
+        answers.appendChild(label);
+      });
+
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      checkButton.textContent = "Проверить";
+      checkButton.dataset.mode = "check";
+      clearButton.disabled = false;
+      updateStatus();
+    }
+
+    function selectedAnswers() {
+      return Array.from(document.querySelectorAll("#answers input:checked"))
+        .map(input => Number(input.value))
+        .sort((a, b) => a - b);
+    }
+
+    function arraysEqual(a, b) {
+      return a.length === b.length && a.every((value, index) => value === b[index]);
+    }
+
+    function checkAnswer() {
+      if (checkButton.dataset.mode === "next") {
+        goNext();
+        return;
+      }
+
+      const selected = selectedAnswers();
+      if (!selected.length) {
+        setFeedback("warning", "Сначала выберите хотя бы один вариант.");
+        return;
+      }
+
+      const question = currentQuestion();
+      const questionKey = String(question.number);
+      state.attempts[questionKey] = (state.attempts[questionKey] || 0) + 1;
+
+      if (arraysEqual(selected, question.answer)) {
+        state.completed += 1;
+        setFeedback("success", `Верно! ${question.explanation}`);
+        lockAnswers();
+        checkButton.textContent = state.completed === totalQuestions ? "Посмотреть результат" : "Далее";
+        checkButton.dataset.mode = "next";
+        clearButton.disabled = true;
+        updateStatus();
+        return;
+      }
+
+      state.lives -= 1;
+      state.mistakes.add(question.number);
+      setFeedback(
+        "error",
+        state.lives > 0
+          ? "В ответе есть ошибка. Проверьте, не выбран ли лишний вариант и не пропущен ли правильный."
+          : `Жизни закончились. ${question.explanation}`
+      );
+      updateStatus();
+
+      if (state.lives <= 0) {
+        state.finishedEarly = true;
+        lockAnswers();
+        checkButton.textContent = "Посмотреть результат";
+        checkButton.dataset.mode = "next";
+        clearButton.disabled = true;
+      }
+    }
+
+    function setFeedback(type, message) {
+      feedback.className = `feedback show ${type}`;
+      feedback.textContent = message;
+    }
+
+    function lockAnswers() {
+      document.querySelectorAll("#answers input").forEach(input => {
+        input.disabled = true;
+      });
+    }
+
+    function clearSelection() {
+      document.querySelectorAll("#answers input").forEach(input => {
+        input.checked = false;
+        input.closest(".answer-option").classList.remove("selected");
+      });
+      feedback.className = "feedback";
+      feedback.textContent = "";
+    }
+
+    function goNext() {
+      if (state.finishedEarly || state.completed >= totalQuestions) {
+        finishTraining();
+        return;
+      }
+
+      if (state.questionIndex < blocks[state.blockIndex].questions.length - 1) {
+        state.questionIndex += 1;
+      } else {
+        state.blockIndex += 1;
+        state.questionIndex = 0;
+      }
+
+      renderQuestion();
+    }
+
+    function updateStatus() {
+      document.getElementById("livesLabel").textContent = `❤️ ${state.lives}`;
+      document.getElementById("scoreLabel").textContent = `${state.completed} / ${totalQuestions}`;
+      const progress = (state.completed / totalQuestions) * 100;
+      document.getElementById("progressBar").style.width = `${progress}%`;
+    }
+
+    function finishTraining() {
+      const percent = Math.round((state.completed / totalQuestions) * 100);
+      const grade = percent >= 90 ? 5 : percent >= 70 ? 4 : percent >= 50 ? 3 : 2;
+      const mistakeNumbers = Array.from(state.mistakes).sort((a, b) => a - b);
+
+      document.getElementById("resultSubtitle").textContent =
+        `${state.studentName}, ${state.studentClass} класс`;
+      document.getElementById("percentLabel").textContent = `${percent}%`;
+      document.getElementById("scoreCircle").style.setProperty("--score-angle", `${percent * 3.6}deg`);
+      document.getElementById("correctLabel").textContent = state.completed;
+      document.getElementById("mistakeCountLabel").textContent = mistakeNumbers.length;
+      document.getElementById("gradeLabel").textContent = grade;
+
+      const resultTitle = document.getElementById("resultTitle");
+      if (percent >= 90) {
+        resultTitle.textContent = "Отличный результат!";
+      } else if (percent >= 70) {
+        resultTitle.textContent = "Хорошая работа!";
+      } else if (percent >= 50) {
+        resultTitle.textContent = "Основа усвоена";
+      } else {
+        resultTitle.textContent = "Нужно повторить тему";
+      }
+
+      const mistakesBox = document.getElementById("mistakesBox");
+      if (!mistakeNumbers.length) {
+        mistakesBox.innerHTML = `<strong>Без ошибок.</strong> Все задания выполнены с первой попытки.`;
+      } else {
+        mistakesBox.innerHTML =
+          `<strong>Задания, в которых были ошибки:</strong> ${mistakeNumbers.join(", ")}.<br>` +
+          `Повторите виды сказуемого, состав грамматической основы и типы односоставных предложений.`;
+      }
+
+      showScreen("result");
+    }
+
+    function downloadResult() {
+      const percent = Math.round((state.completed / totalQuestions) * 100);
+      const grade = percent >= 90 ? 5 : percent >= 70 ? 4 : percent >= 50 ? 3 : 2;
+      const mistakeNumbers = Array.from(state.mistakes).sort((a, b) => a - b);
+
+      const content = [
+        "СИНТАКСИЧЕСКИЙ ТРЕНАЖЁР",
+        "Основы и характеристики предложений",
+        "",
+        `Ученик: ${state.studentName}`,
+        `Класс: ${state.studentClass}`,
+        `Выполнено: ${state.completed} из ${totalQuestions}`,
+        `Результат: ${percent}%`,
+        `Тренировочная отметка: ${grade}`,
+        `Задания с ошибками: ${mistakeNumbers.length ? mistakeNumbers.join(", ") : "нет"}`
+      ].join("\n");
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = state.studentName.replace(/[^\p{L}\p{N}_-]+/gu, "_");
+      link.href = url;
+      link.download = `результат_${safeName || "ученик"}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function restart() {
+      studentNameInput.value = state.studentName;
+      studentClassInput.value = state.studentClass;
+      showScreen("start");
+    }
+
+    document.getElementById("startButton").addEventListener("click", startTraining);
+    checkButton.addEventListener("click", checkAnswer);
+    clearButton.addEventListener("click", clearSelection);
+    document.getElementById("downloadButton").addEventListener("click", downloadResult);
+    document.getElementById("restartButton").addEventListener("click", restart);
+    document.getElementById("homeButton").addEventListener("click", () => showScreen("start"));
+
+    [studentNameInput, studentClassInput].forEach(input => {
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          startTraining();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
